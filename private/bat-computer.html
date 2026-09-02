@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bat-Ordinateur</title>
+
+    <style>
+      body {
+        margin: 0;
+        padding: 32px;
+        font-family: Arial, sans-serif;
+        background: #111;
+        color: #f5f5f5;
+      }
+
+      .arsenal {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        margin-top: 24px;
+      }
+
+      .gadget {
+        padding: 20px;
+        border: 1px solid #f5c518;
+        background: #202020;
+      }
+
+      .gadget-image {
+        width: 100%;
+        height: auto;
+        object-fit: cover;
+        margin-bottom: 12px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1 id="welcome-message">Chargement...</h1>
+
+    <h2>Arsenal</h2>
+
+    <section id="arsenal" class="arsenal"></section>
+
+    <script>
+      async function loadBatComputer() {
+        const username = prompt("Nom d'utilisateur")
+        const password = prompt('Mot de passe')
+
+        const credentials = btoa(`${username}:${password}`)
+
+        const headers = {
+          Authorization: `Basic ${credentials}`
+        }
+
+        const meResponse = await fetch('/api/me', { headers })
+        const user = await meResponse.json()
+
+        document.getElementById('welcome-message').textContent =
+          `Bienvenue, Justicier ${user.username}`
+
+        const secretsResponse = await fetch('/api/secrets', { headers })
+        const gadgets = await secretsResponse.json()
+
+        const arsenal = document.getElementById('arsenal')
+
+        gadgets.forEach(gadget => {
+          const card = document.createElement('article')
+          card.className = 'gadget'
+
+          const image = document.createElement('img')
+          image.src = gadget.image
+          image.alt = gadget.name
+          image.className = 'gadget-image'
+
+          const name = document.createElement('h3')
+          name.textContent = gadget.name
+
+          const description = document.createElement('p')
+          description.textContent = gadget.desc
+
+          card.append(image, name, description)
+          arsenal.appendChild(card)
+        })
+      }
+
+      loadBatComputer()
+    </script>
+  </body>
+</html>
