@@ -45,22 +45,13 @@
 
     <script>
       async function loadBatComputer() {
-        const username = prompt("Nom d'utilisateur")
-        const password = prompt('Mot de passe')
-
-        const credentials = btoa(`${username}:${password}`)
-
-        const headers = {
-          Authorization: `Basic ${credentials}`
-        }
-
-        const meResponse = await fetch('/api/me', { headers })
+        const meResponse = await fetch('/api/me')
         const user = await meResponse.json()
 
         document.getElementById('welcome-message').textContent =
           `Bienvenue, Justicier ${user.username}`
 
-        const secretsResponse = await fetch('/api/secrets', { headers })
+        const secretsResponse = await fetch('/api/secrets')
         const gadgets = await secretsResponse.json()
 
         const arsenal = document.getElementById('arsenal')
