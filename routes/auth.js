@@ -3,6 +3,7 @@ const bcrypt = require('bcrypt')
 const db = require('../config/db')
 const path = require('path')
 const router = express.Router()
+const logAudit = require('../config/auditLogger') // Logger pour les actions de connexion (bonus 3 du tp 2)
 
 router.get('/login', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'views', 'login.html'))
@@ -61,23 +62,32 @@ router.post('/login', async (req, res) => {
       return res.status(500).send('Impossible de creer la session.')
     }
 
-    req.session.user = { id: user.id, username: user.username }
+    req.session.user = {
+      id: user.id,
+      username: user.username,
+      ip: req.ip,
+      userAgent: req.headers['user-agent']
+    }
 
     req.session.save((err) => {
       if (err) {
         return res.status(500).send('Impossible de sauvegarder la session.')
       }
+      logAudit(user.username, 'LOGIN', req.ip, req.headers['user-agent'])
       res.redirect('/bat-computer')
     })
   })
 })
 
 router.get('/logout', (req, res) => {
+  const username = req.session.user.username
+
   req.session.destroy((err) => {
     if (err) {
       return res.status(500).send('Impossible de detruire la session.')
     }
 
+    logAudit(username, 'LOGOUT', req.ip, req.headers['user-agent'])
     res.clearCookie('bat_identity')
     res.redirect('/auth/login')
   })

@@ -20,4 +20,16 @@ db.prepare(`
   )
 `).run()
 
+// DB pour le bonus 3 du tp 2
+db.prepare(`
+  CREATE TABLE IF NOT EXISTS connexions_audit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL,
+    action TEXT NOT NULL CHECK (action IN ('LOGIN', 'LOGOUT', 'FRAUD')),
+    ip_address TEXT,
+    user_agent TEXT,
+    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+  )
+`).run()
+  
 module.exports = db;
