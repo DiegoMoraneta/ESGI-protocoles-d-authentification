@@ -1,16 +1,15 @@
 const express = require('express')
 const path = require('path')
 const db = require('../config/db')
-const isAuthenticated = require('../middlewares/authCheck')
-const checkFingerprint = require('../middlewares/checkFingerprint')
+const checkJWT = require('../middlewares/authCheck')
 
 const router = express.Router()
 
-router.get('/bat-computer', isAuthenticated, checkFingerprint, (req, res) => {
+router.get('/bat-computer', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'private', 'bat-computer.html'))
 })
 
-router.get('/api/secrets', isAuthenticated, checkFingerprint, (req, res) => {
+router.get('/api/secrets', checkJWT, (req, res) => {
   const gadgets = [
     { name: 'Batarang', desc: 'Arme', image: '/images/bommerang.jpg' },
     { name: 'Batmobile', desc: 'Vehicule', image: '/images/Shitmobile.png' },
@@ -19,14 +18,14 @@ router.get('/api/secrets', isAuthenticated, checkFingerprint, (req, res) => {
   res.json(gadgets)
 })
 
-router.get('/api/me', isAuthenticated, checkFingerprint, (req, res) => {
+router.get('/api/me', checkJWT, (req, res) => {
   res.json({
-    id: req.session.user.id,
-    username: req.session.user.username
+    id: req.user.id,
+    username: req.user.username
   })
 })
 
-router.post('/api/reports', isAuthenticated, checkFingerprint, (req, res) => {
+router.post('/api/reports', checkJWT, (req, res) => {
   const { content } = req.body
 
   if (!content || !content.trim()) {
@@ -36,7 +35,7 @@ router.post('/api/reports', isAuthenticated, checkFingerprint, (req, res) => {
   const report = db.prepare(`
     INSERT INTO reports (content, user_id)
     VALUES (?, ?)
-  `).run(content.trim(), req.session.user.id)
+  `).run(content.trim(), req.user.id)
 
   res.status(201).json({
     id: report.lastInsertRowid,

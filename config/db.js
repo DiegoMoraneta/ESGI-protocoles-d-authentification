@@ -20,6 +20,16 @@ db.prepare(`
   )
 `).run()
 
+db.prepare(`
+  CREATE TABLE IF NOT EXISTS refresh_tokens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    token TEXT UNIQUE NOT NULL,
+    user_id INTEGER NOT NULL,
+    expires_at TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  )
+`).run()
+
 // DB pour le bonus 3 du tp 2
 db.prepare(`
   CREATE TABLE IF NOT EXISTS connexions_audit (
@@ -31,5 +41,5 @@ db.prepare(`
     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
   )
 `).run()
-  
+
 module.exports = db;
