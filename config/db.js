@@ -42,4 +42,15 @@ db.prepare(`
   )
 `).run()
 
+// Migration : colonnes 2FA ajoutées si elles n'existent pas encore
+const userColumns = db.prepare('PRAGMA table_info(users)').all().map(col => col.name)
+
+if (!userColumns.includes('two_factor_secret')) {
+  db.prepare('ALTER TABLE users ADD COLUMN two_factor_secret TEXT').run()
+}
+
+if (!userColumns.includes('two_factor_enabled')) {
+  db.prepare('ALTER TABLE users ADD COLUMN two_factor_enabled INTEGER NOT NULL DEFAULT 0').run()
+}
+
 module.exports = db;
