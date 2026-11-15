@@ -2,20 +2,64 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Connexion - Batcave Security</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 420px; margin: 3rem auto; padding: 0 1rem; }
+        div.field { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: .25rem; font-weight: 600; }
+        input { width: 100%; padding: .5rem; box-sizing: border-box; }
+        button { padding: .6rem 1.2rem; cursor: pointer; }
+        #message { min-height: 1.5rem; color: #b91c1c; }
+        #qr { display: block; margin: 1rem auto; max-width: 220px; }
+        code { word-break: break-all; }
+    </style>
 </head>
 <body>
     <h1>Connexion</h1>
-    <form action="/auth/login" method="POST">
-        <div>
-            <label for="username">Nom d'utilisateur ou email :</label>
-            <input type="text" id="username" name="username" required>
-        </div>
-        <div>
-            <label for="password">Mot de passe :</label>
-            <input type="password" id="password" name="password" required>
-        </div>
-        <button type="submit">Se connecter</button>
-    </form>
+
+    <p id="message" role="alert"></p>
+
+    <section id="step-credentials">
+        <form id="login-form">
+            <div class="field">
+                <label for="username">Nom d'utilisateur ou email :</label>
+                <input type="text" id="username" name="username" autocomplete="username" required>
+            </div>
+            <div class="field">
+                <label for="password">Mot de passe :</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit">Se connecter</button>
+        </form>
+        <p><a href="/register.html">Créer un compte</a></p>
+    </section>
+
+    <section id="step-enroll" hidden>
+        <h2>Activer la double authentification</h2>
+        <p>Scannez ce QR code avec une application d'authentification (Google Authenticator, Microsoft Authenticator...), puis saisissez le premier code à 6 chiffres.</p>
+        <img id="qr" alt="QR code à scanner pour activer la double authentification">
+        <p>Impossible de scanner ? Saisissez ce secret à la main : <code id="secret"></code></p>
+        <form id="confirm-form">
+            <div class="field">
+                <label for="confirm-code">Code à 6 chiffres :</label>
+                <input type="text" id="confirm-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+            </div>
+            <button type="submit">Activer la 2FA</button>
+        </form>
+    </section>
+
+    <section id="step-totp" hidden>
+        <h2>Vérification en deux étapes</h2>
+        <form id="totp-form">
+            <div class="field">
+                <label for="totp-code">Code de votre application d'authentification :</label>
+                <input type="text" id="totp-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+            </div>
+            <button type="submit">Valider</button>
+        </form>
+    </section>
+
+    <script src="/login.js"></script>
 </body>
 </html>
