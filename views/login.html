@@ -13,6 +13,10 @@
         #message { min-height: 1.5rem; color: #b91c1c; }
         #qr { display: block; margin: 1rem auto; max-width: 220px; }
         code { word-break: break-all; }
+        .oauth { text-align: center; margin: 1.5rem 0; }
+        .oauth p { color: #6b7280; margin: .5rem 0; }
+        .oauth-btn { display: block; padding: .6rem 1.2rem; margin-bottom: .5rem; border: 1px solid #d1d5db; border-radius: 6px; color: #111827; text-decoration: none; font-weight: 600; }
+        .oauth-btn:hover { background: #f3f4f6; }
     </style>
 </head>
 <body>
@@ -32,6 +36,12 @@
             </div>
             <button type="submit">Se connecter</button>
         </form>
+        <div class="oauth">
+            <p>ou</p>
+            <a class="oauth-btn" href="/auth/github">Se connecter avec GitHub</a>
+            <a class="oauth-btn" href="/auth/google">Se connecter avec Google</a>
+            <a class="oauth-btn" href="/auth/facebook">Se connecter avec Facebook</a>
+        </div>
         <p><a href="/register.html">Créer un compte</a></p>
     </section>
 

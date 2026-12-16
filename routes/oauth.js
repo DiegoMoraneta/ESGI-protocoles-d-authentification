@@ -6,6 +6,7 @@ const { issueSession } = require('./auth')
 const router = express.Router()
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000'
+const FB_VERSION = 'v25.0' // version de l'API Graph
 
 // Un seul endroit par fournisseur.
 const providers = {
@@ -26,6 +27,22 @@ const providers = {
     clientId: process.env.GOOGLE_CLIENT_ID,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET,
     mapProfile: p => ({ id: p.sub, name: p.email, email: p.email })
+  },
+  // LIMITE DE L'IA : lors de l'ajout du scope 'public_profile,email', l'IA
+  // n'a pas signalé que Meta pouvait répondre "Invalid Scopes: email".
+  // Sur une app récente, la permission email doit d'abord être ajoutée dans
+  // la console : Cas d'utilisation > Personnaliser > Autorisations.
+  // La version v25.0 de l'API Graph a aussi été vérifiée dans la doc officielle,
+  // une version retenue de mémoire pouvant avoir été retirée.
+  facebook: {
+    authUrl: `https://www.facebook.com/${FB_VERSION}/dialog/oauth`,
+    tokenUrl: `https://graph.facebook.com/${FB_VERSION}/oauth/access_token`,
+    userUrl: `https://graph.facebook.com/${FB_VERSION}/me?fields=id,name,email`,
+    scope: 'public_profile,email',
+    clientId: process.env.FACEBOOK_APP_ID,
+    clientSecret: process.env.FACEBOOK_APP_SECRET,
+    // L'identifiant reste unique même si plusieurs utilisateurs ont le même nom.
+    mapProfile: p => ({ id: p.id, name: p.id, email: p.email })
   }
 }
 
