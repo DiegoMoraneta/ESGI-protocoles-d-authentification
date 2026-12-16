@@ -7,7 +7,7 @@ const router = express.Router()
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000'
 
-// Un seul endroit par fournisseur : on ajoutera Google et Meta ici.
+// Un seul endroit par fournisseur.
 const providers = {
   github: {
     authUrl: 'https://github.com/login/oauth/authorize',
@@ -15,7 +15,17 @@ const providers = {
     userUrl: 'https://api.github.com/user',
     scope: 'read:user user:email',
     clientId: process.env.GITHUB_CLIENT_ID,
-    clientSecret: process.env.GITHUB_CLIENT_SECRET
+    clientSecret: process.env.GITHUB_CLIENT_SECRET,
+    mapProfile: p => ({ id: p.id, name: p.login, email: p.email })
+  },
+  google: {
+    authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
+    tokenUrl: 'https://oauth2.googleapis.com/token',
+    userUrl: 'https://openidconnect.googleapis.com/v1/userinfo',
+    scope: 'openid email profile',
+    clientId: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    mapProfile: p => ({ id: p.sub, name: p.email, email: p.email })
   }
 }
 
@@ -96,15 +106,15 @@ router.get('/:provider/callback', async (req, res, next) => {
     const profileRes = await fetch(provider.userUrl, {
       headers: { Authorization: `Bearer ${tokenData.access_token}`, Accept: 'application/json' }
     })
-    const profile = await profileRes.json()
-    if (!profile.id) return fail(res, 502, 'Profil introuvable chez le fournisseur.')
+    const profile = provider.mapProfile(await profileRes.json())
+    if (!profile.id || !profile.name) return fail(res, 502, 'Profil introuvable chez le fournisseur.')
 
     const user = db.prepare(`
       INSERT INTO users (username, provider, provider_id, email)
       VALUES (?, ?, ?, ?)
       ON CONFLICT(provider, provider_id) DO UPDATE SET email = excluded.email
       RETURNING id, username
-    `).get(`${name}_${profile.login}`, name, String(profile.id), profile.email || null)
+    `).get(`${name}_${profile.name}`, name, String(profile.id), profile.email || null)
 
     issueSession(res, user)
     res.redirect('/bat-computer')
