@@ -110,7 +110,7 @@ router.post('/login', async (req, res) => {
     .prepare('SELECT id, username, password_hash, two_factor_enabled FROM users WHERE username = ?')
     .get(username)
 
-  if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+  if (!user || !user.password_hash || !(await bcrypt.compare(password, user.password_hash))) {
     return res.status(401).send("Nom d'utilisateur ou mot de passe incorrect.")
   }
 
@@ -142,7 +142,7 @@ router.post('/2fa/setup', async (req, res) => {
     .prepare('SELECT id, username, password_hash, two_factor_enabled FROM users WHERE username = ?')
     .get(username)
 
-  if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+  if (!user || !user.password_hash || !(await bcrypt.compare(password, user.password_hash))) {
     return res.status(401).send("Nom d'utilisateur ou mot de passe incorrect.")
   }
 
@@ -301,7 +301,7 @@ router.post('/change-password', checkJWT, async (req, res) => {
     .get(req.user.id)
 
   // Authenticité : l'ancien mot de passe doit correspondre au hash en base
-  if (!user || !(await bcrypt.compare(oldPassword, user.password_hash))) {
+  if (!user || !user.password_hash || !(await bcrypt.compare(oldPassword, user.password_hash))) {
     return res.status(403).send('Ancien mot de passe incorrect.')
   }
 
@@ -312,3 +312,4 @@ router.post('/change-password', checkJWT, async (req, res) => {
 })
 
 module.exports = router
+module.exports.issueSession = issueSession

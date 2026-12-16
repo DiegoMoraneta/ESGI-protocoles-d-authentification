@@ -53,4 +53,24 @@ if (!userColumns.includes('two_factor_enabled')) {
   db.prepare('ALTER TABLE users ADD COLUMN two_factor_enabled INTEGER NOT NULL DEFAULT 0').run()
 }
 
+// TP5 : colonnes pour les fournisseurs OAuth (idempotent)
+const oauthColumns = db.prepare('PRAGMA table_info(users)').all().map(col => col.name)
+
+if (!oauthColumns.includes('provider')) {
+  db.prepare('ALTER TABLE users ADD COLUMN provider TEXT').run()
+}
+if (!oauthColumns.includes('provider_id')) {
+  db.prepare('ALTER TABLE users ADD COLUMN provider_id TEXT').run()
+}
+if (!oauthColumns.includes('email')) {
+  db.prepare('ALTER TABLE users ADD COLUMN email TEXT').run()
+}
+
+// Le couple (provider, provider_id) identifie un utilisateur OAuth.
+// Le 12345 de GitHub et le 12345 de Facebook sont donc deux lignes différentes.
+db.prepare(`
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_users_provider
+  ON users (provider, provider_id)
+`).run()
+
 module.exports = db;

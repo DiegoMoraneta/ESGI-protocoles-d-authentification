@@ -3,6 +3,7 @@ require('dotenv').config()
 const express = require('express')
 const helmet = require('helmet')
 const authRoutes = require('./routes/auth')
+const oauthRoutes = require('./routes/oauth')
 const batcomputerRoutes = require('./routes/batcomputer')
   
 const app = express()
@@ -14,6 +15,7 @@ app.use(express.urlencoded({ extended: true }))
 app.use(express.static('public'))
 
 app.use('/auth', authRoutes)
+app.use('/auth', oauthRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/', batcomputerRoutes)
 
